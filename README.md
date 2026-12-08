@@ -1,4 +1,4 @@
-# Project 2: Image-level fracture classification on musculoskeletal radiographs (FracAtlas)
+# Image-level fracture classification on musculoskeletal radiographs (FracAtlas)
 
 ## 1. Background and motivation
 Fractures are one of the most common reasons for a radiograph, and subtle ones are among the findings most often missed, especially when no musculoskeletal specialist is reading. Automated triage could flag studies for priority review. FracAtlas is one of the few openly licensed, radiologist-annotated fracture datasets, but like many public medical image sets it has quirks that can quietly inflate reported performance. This project trains a realistic CPU-feasible model **and** documents those pitfalls.
@@ -8,27 +8,27 @@ Fractures are one of the most common reasons for a radiograph, and subtle ones a
 
 ## 3. Dataset
 
-| Item | Detail |
-|---|---|
-| Kaggle | <https://www.kaggle.com/datasets/mahmudulhasantasin/fracatlas-original-dataset> (342.74 MB, "Version 1") |
-| Original | Abedeen I. et al. *FracAtlas: A Dataset for Fracture Classification, Localization and Segmentation of Musculoskeletal Radiographs.* Sci Data 10, 521 (2023), doi:[10.1038/s41597-023-02432-4](https://doi.org/10.1038/s41597-023-02432-4). Figshare doi:[10.6084/m9.figshare.22363012](https://doi.org/10.6084/m9.figshare.22363012) |
-| Licence | **CC BY 4.0** (original). The Kaggle page lists CC0, but the original attribution licence governs, so cite the paper. |
-| Provenance | 3 hospitals/diagnostic centres in Bangladesh, 2021–2022. Selected from 14,068 scans (chest, skull and spine removed). Labels from 2 radiologists, with disagreements resolved by an orthopaedic surgeon. |
-| Content | 4,083 JPEG radiographs: 717 fractured (17.6%) and 3,366 non-fractured. Regions: hand 1,538, leg 2,273, hip 338, shoulder 349 (images can show several). |
-| Structure | `FracAtlas/images/{Fractured,Non_fractured}/IMG*.jpg`; `dataset.csv` (image_id plus 12 binary/count columns: region, `mixed`, `hardware`, `multiscan`, `fractured`, `fracture_count`, view); `Annotations/` in COCO, VGG, YOLO and Pascal VOC format (922 fracture boxes/masks); `Utilities/Fracture Split/` (fractured images only) |
-| Missing | No patient IDs, age, sex or hospital per image. This matters for leakage control (see below). |
+| Item       | Detail                                                                                                                                                                                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Kaggle     | <https://www.kaggle.com/datasets/mahmudulhasantasin/fracatlas-original-dataset> (342.74 MB, "Version 1")                                                                                                                                                                                                                             |
+| Original   | Abedeen I. et al. *FracAtlas: A Dataset for Fracture Classification, Localization and Segmentation of Musculoskeletal Radiographs.* Sci Data 10, 521 (2023), doi:[10.1038/s41597-023-02432-4](https://doi.org/10.1038/s41597-023-02432-4). Figshare doi:[10.6084/m9.figshare.22363012](https://doi.org/10.6084/m9.figshare.22363012) |
+| Licence    | **CC BY 4.0** (original). The Kaggle page lists CC0, but the original attribution licence governs, so cite the paper.                                                                                                                                                                                                                |
+| Provenance | 3 hospitals/diagnostic centres in Bangladesh, 2021–2022. Selected from 14,068 scans (chest, skull and spine removed). Labels from 2 radiologists, with disagreements resolved by an orthopaedic surgeon.                                                                                                                             |
+| Content    | 4,083 JPEG radiographs: 717 fractured (17.6%) and 3,366 non-fractured. Regions: hand 1,538, leg 2,273, hip 338, shoulder 349 (images can show several).                                                                                                                                                                              |
+| Structure  | `FracAtlas/images/{Fractured,Non_fractured}/IMG*.jpg`; `dataset.csv` (image_id plus 12 binary/count columns: region, `mixed`, `hardware`, `multiscan`, `fractured`, `fracture_count`, view); `Annotations/` in COCO, VGG, YOLO and Pascal VOC format (922 fracture boxes/masks); `Utilities/Fracture Split/` (fractured images only) |
+| Missing    | No patient IDs, age, sex or hospital per image. This matters for leakage control (see below).                                                                                                                                                                                                                                        |
 
 ### Data-quality audit (`results/data_audit.json`, `eda_*.png`)
 
-| Check | Finding |
-|---|---|
-| Metadata / annotation consistency | 0 missing values. `fracture_count` equals the number of YOLO boxes for every image. |
-| File integrity | All 4,083 files open, but **59 JPEGs are truncated** (all non-fractured). They decode with a grey band at the bottom. |
-| Image size | Mostly 373×454 / 454×373. **351 high-resolution originals** (≈2304×2880) have a fracture rate of **29%** against 16.5% for the rest. |
-| **Duplicates** (256-bit perceptual hash, Hamming ≤ 24; a sample of pairs was checked visually) | **140 near-identical pairs**, forming 111 duplicate groups that cover 235 images. 16 pairs are the *same radiograph stored at two resolutions*. |
-| **Contradictory labels** | **5 duplicate groups (11 images) carry both labels** for the same picture. |
-| Leakage risk | A naive random 85/15 image split would put **29 of 613 test images** into the test set with a duplicate already in training. |
-| Shortcut cues | Orthopaedic **hardware** is present in 99 images, and 98% of them are labelled fractured (post-operative films). Fracture prevalence varies sharply with image-ID block (83% for IDs 2250–2500 and 56% for 2500–2750, against 2–9% below ID 2250 and 12–23% above ID 2750), and so does resolution: a strong **batch effect**. |
+| Check                                                                                          | Finding                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Metadata / annotation consistency                                                              | 0 missing values. `fracture_count` equals the number of YOLO boxes for every image.                                                                                                                                                                                                                                            |
+| File integrity                                                                                 | All 4,083 files open, but **59 JPEGs are truncated** (all non-fractured). They decode with a grey band at the bottom.                                                                                                                                                                                                          |
+| Image size                                                                                     | Mostly 373×454 / 454×373. **351 high-resolution originals** (≈2304×2880) have a fracture rate of **29%** against 16.5% for the rest.                                                                                                                                                                                           |
+| **Duplicates** (256-bit perceptual hash, Hamming ≤ 24; a sample of pairs was checked visually) | **140 near-identical pairs**, forming 111 duplicate groups that cover 235 images. 16 pairs are the *same radiograph stored at two resolutions*.                                                                                                                                                                                |
+| **Contradictory labels**                                                                       | **5 duplicate groups (11 images) carry both labels** for the same picture.                                                                                                                                                                                                                                                     |
+| Leakage risk                                                                                   | A naive random 85/15 image split would put **29 of 613 test images** into the test set with a duplicate already in training.                                                                                                                                                                                                   |
+| Shortcut cues                                                                                  | Orthopaedic **hardware** is present in 99 images, and 98% of them are labelled fractured (post-operative films). Fracture prevalence varies sharply with image-ID block (83% for IDs 2250–2500 and 56% for 2500–2750, against 2–9% below ID 2250 and 12–23% above ID 2750), and so does resolution: a strong **batch effect**. |
 
 ## 4. ML problem definition
 * **Type:** binary image classification (image level). Localisation and segmentation were not attempted: on CPU only, a detector could not be trained to a defensible standard, and the classification framing matches the dataset's primary label.
@@ -50,12 +50,12 @@ Fractures are one of the most common reasons for a radiograph, and subtle ones a
 
 ## 6. Algorithms and why
 
-| Model | Purpose |
-|---|---|
-| Constant prevalence score | Floor (AUC 0.5, PR-AUC = prevalence) |
-| Metadata logistic regression (region, view, multiscan, resolution) ± `hardware` | **Shortcut check:** how much is predictable *without looking at bone* |
-| Linear probe on frozen ImageNet ResNet-18 features | Measures how far generic features get before any fine-tuning |
-| **Fine-tuned ResNet-18** | Main model. A small, well-understood architecture that trains in about 4 min/epoch on 2 CPU cores and is less prone to overfitting about 2.8k images than larger networks |
+| Model                                                                           | Purpose                                                                                                                                                                   |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Constant prevalence score                                                       | Floor (AUC 0.5, PR-AUC = prevalence)                                                                                                                                      |
+| Metadata logistic regression (region, view, multiscan, resolution) ± `hardware` | **Shortcut check:** how much is predictable *without looking at bone*                                                                                                     |
+| Linear probe on frozen ImageNet ResNet-18 features                              | Measures how far generic features get before any fine-tuning                                                                                                              |
+| **Fine-tuned ResNet-18**                                                        | Main model. A small, well-understood architecture that trains in about 4 min/epoch on 2 CPU cores and is less prone to overfitting about 2.8k images than larger networks |
 
 ## 7. Evaluation metrics
 ROC-AUC (threshold-free ranking) and **PR-AUC** (more informative at 17% prevalence). At the fixed thresholds: sensitivity, specificity, PPV, NPV, F1 and balanced accuracy. Plus the confusion matrix, Brier score and calibration curve. **95% CIs** come from 2,000 **group-level bootstrap** resamples, so correlated images are resampled together. A **subgroup analysis** covers region, hardware, original resolution and multi-view images. **Grad-CAM pointing game:** the share of fractured test images whose CAM peak falls within 15 px of a radiologist box, compared with the hit rate of a uniformly random point.
@@ -64,39 +64,39 @@ ROC-AUC (threshold-free ranking) and **PR-AUC** (more informative at 17% prevale
 
 **Test set (n = 563, 98 fractured):**
 
-| Model | ROC-AUC | PR-AUC | Sens. | Spec. | F1 |
-|---|---|---|---|---|---|
-| Prevalence | 0.500 | 0.174 | – | – | – |
-| Metadata LR (no hardware) | 0.662 | 0.253 | 0.694 | 0.561 | 0.368 |
-| Metadata LR (+ hardware) | 0.737 | 0.406 | 0.724 | 0.662 | 0.436 |
-| Linear probe (frozen ResNet-18) | 0.800 | 0.546 | 0.704 | 0.705 | 0.454 |
-| **Fine-tuned ResNet-18** | **0.854** | **0.636** | 0.612 | 0.886 | 0.569 |
+| Model                           | ROC-AUC   | PR-AUC    | Sens. | Spec. | F1    |
+| ------------------------------- | --------- | --------- | ----- | ----- | ----- |
+| Prevalence                      | 0.500     | 0.174     | –     | –     | –     |
+| Metadata LR (no hardware)       | 0.662     | 0.253     | 0.694 | 0.561 | 0.368 |
+| Metadata LR (+ hardware)        | 0.737     | 0.406     | 0.724 | 0.662 | 0.436 |
+| Linear probe (frozen ResNet-18) | 0.800     | 0.546     | 0.704 | 0.705 | 0.454 |
+| **Fine-tuned ResNet-18**        | **0.854** | **0.636** | 0.612 | 0.886 | 0.569 |
 
 **Fine-tuned ResNet-18 at the two validation-chosen operating points** (group-bootstrap 95% CI):
 
-| | Youden threshold (0.58) | High-sensitivity threshold (0.19) |
-|---|---|---|
-| ROC-AUC | 0.854 [0.796 – 0.903] | same |
-| PR-AUC | 0.636 [0.463 – 0.770] | same |
-| Sensitivity | 0.612 [0.480 – 0.723] | 0.878 [0.807 – 0.941] |
-| Specificity | 0.886 [0.837 – 0.928] | 0.684 [0.618 – 0.740] |
-| PPV / NPV | 0.531 / 0.916 | 0.369 / 0.964 |
-| Confusion (TP, FP, TN, FN) | 60, 53, 412, 38 | 86, 147, 318, 12 |
+|                            | Youden threshold (0.58) | High-sensitivity threshold (0.19) |
+| -------------------------- | ----------------------- | --------------------------------- |
+| ROC-AUC                    | 0.854 [0.796 – 0.903]   | same                              |
+| PR-AUC                     | 0.636 [0.463 – 0.770]   | same                              |
+| Sensitivity                | 0.612 [0.480 – 0.723]   | 0.878 [0.807 – 0.941]             |
+| Specificity                | 0.886 [0.837 – 0.928]   | 0.684 [0.618 – 0.740]             |
+| PPV / NPV                  | 0.531 / 0.916           | 0.369 / 0.964                     |
+| Confusion (TP, FP, TN, FN) | 60, 53, 412, 38         | 86, 147, 318, 12                  |
 
 Validation ROC-AUC was 0.907 and the Brier score 0.126. Runtime was 50 min on 2 CPU cores.
 
 **Subgroups (test, Youden threshold):**
 
-| Subgroup | n (fx) | AUC | Sens. | Spec. |
-|---|---|---|---|---|
-| Leg | 296 (27) | 0.928 | 0.741 | 0.941 |
-| Hand | 232 (68) | 0.769 | 0.588 | 0.780 |
-| Shoulder | 50 (13) | 0.782 | 0.769 | 0.757 |
-| Hip | 35 (5) | 0.733 | 0.000 | 0.900 |
-| No hardware | 545 (82) | 0.846 | 0.598 | 0.890 |
-| Hardware present | 18 (16) | 0.594 | 0.688 | 0.000 |
-| High-res original | 99 (5) | 0.740 | 0.400 | 0.777 |
-| Low-res original | 464 (93) | 0.874 | 0.624 | 0.914 |
+| Subgroup          | n (fx)   | AUC   | Sens. | Spec. |
+| ----------------- | -------- | ----- | ----- | ----- |
+| Leg               | 296 (27) | 0.928 | 0.741 | 0.941 |
+| Hand              | 232 (68) | 0.769 | 0.588 | 0.780 |
+| Shoulder          | 50 (13)  | 0.782 | 0.769 | 0.757 |
+| Hip               | 35 (5)   | 0.733 | 0.000 | 0.900 |
+| No hardware       | 545 (82) | 0.846 | 0.598 | 0.890 |
+| Hardware present  | 18 (16)  | 0.594 | 0.688 | 0.000 |
+| High-res original | 99 (5)   | 0.740 | 0.400 | 0.777 |
+| Low-res original  | 464 (93) | 0.874 | 0.624 | 0.914 |
 
 **Explainability:** the Grad-CAM peak fell on or near a radiologist box in **21.4%** of fractured test images, against **5.5%** expected by chance. Attention is better than random but often diffuse, or centred on implants or soft tissue (`gradcam_examples.png`).
 **Post-hoc truncation check** (`posthoc_truncation_check.py`): the 6 truncated (all non-fractured) test images received *higher*, not lower, fracture probabilities (mean 0.35 vs 0.19). There is no sign the grey-band artefact was used as a "non-fractured" cue, though n is tiny.
