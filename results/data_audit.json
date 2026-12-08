@@ -1,0 +1,96 @@
+{
+  "n_images_listed": 4083,
+  "label_counts": {
+    "0": 3366,
+    "1": 717
+  },
+  "metadata_missing_values": 0,
+  "duplicate_image_ids": 0,
+  "fracture_count_matches_yolo_boxes": true,
+  "fractured_flag_consistent_with_boxes": true,
+  "missing_files": 0,
+  "unreadable_files": 0,
+  "truncated_jpegs_loaded_with_padding": 59,
+  "truncated_by_label": {
+    "0": 59
+  },
+  "image_size_counts_top": {
+    "373x454": 2704,
+    "454x373": 1023,
+    "2304x2880": 303,
+    "1760x2140": 24,
+    "2880x2304": 23,
+    "181x454": 1
+  },
+  "fracture_rate_by_resolution": {
+    "size": {
+      "0": 3732,
+      "1": 351
+    },
+    "mean": {
+      "0": 0.165,
+      "1": 0.291
+    }
+  },
+  "fracture_rate_with_hardware": {
+    "size": {
+      "0": 3984,
+      "1": 99
+    },
+    "mean": {
+      "0": 0.156,
+      "1": 0.98
+    }
+  },
+  "fracture_rate_by_region": {
+    "hand": 0.285,
+    "leg": 0.116,
+    "hip": 0.186,
+    "shoulder": 0.181
+  },
+  "near_identical_pairs_hamming_le_24": 140,
+  "near_identical_pairs_cross_resolution": 16,
+  "similar_pairs_hamming_25_to_40": 41,
+  "duplicate_groups_size_gt1": 111,
+  "images_in_duplicate_groups": 235,
+  "label_conflicting_duplicate_groups": 5,
+  "label_conflicting_images": [
+    "IMG0002617.jpg",
+    "IMG0002886.jpg",
+    "IMG0002952.jpg",
+    "IMG0002998.jpg",
+    "IMG0003034.jpg",
+    "IMG0004028.jpg",
+    "IMG0004243.jpg",
+    "IMG0004262.jpg",
+    "IMG0004280.jpg",
+    "IMG0004314.jpg",
+    "IMG0004341.jpg"
+  ],
+  "naive_split_test_images_with_duplicate_in_train": 29,
+  "naive_split_test_size": 613,
+  "n_after_cleaning": 3954,
+  "label_counts_after_cleaning": {
+    "0": 3266,
+    "1": 688
+  },
+  "n_split_groups": 396,
+  "largest_split_group": 37,
+  "split_summary": {
+    "test": {
+      "n": 563,
+      "fractured": 98,
+      "prevalence": 0.174
+    },
+    "train": {
+      "n": 2820,
+      "fractured": 493,
+      "prevalence": 0.175
+    },
+    "val": {
+      "n": 571,
+      "fractured": 97,
+      "prevalence": 0.17
+    }
+  }
+}

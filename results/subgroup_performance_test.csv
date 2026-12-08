@@ -1,0 +1,12 @@
+subgroup,n,n_fractured,roc_auc,sensitivity,specificity
+region=hand,232,68,0.769,0.588,0.78
+region=leg,296,27,0.928,0.741,0.941
+region=hip,35,5,0.733,0.0,0.9
+region=shoulder,50,13,0.782,0.769,0.757
+hardware present,18,16,0.594,0.688,0.0
+no hardware,545,82,0.846,0.598,0.89
+high-res original (>1000 px),99,5,0.74,0.4,0.777
+low-res original,464,93,0.874,0.624,0.914
+multiscan (several views),57,21,0.934,0.905,0.944
+single view,506,77,0.834,0.532,0.881
+all,563,98,0.854,0.612,0.886

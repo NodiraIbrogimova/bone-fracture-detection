@@ -1,0 +1,12 @@
+{
+  "n_test": 563,
+  "n_truncated_in_test": 6,
+  "truncated_label_counts": {
+    "0": 6
+  },
+  "nonfractured_truncated_mean_p": 0.3521243001666667,
+  "nonfractured_intact_mean_p": 0.19247423117684095,
+  "nonfractured_truncated_specificity": 0.6666666666666666,
+  "nonfractured_intact_specificity": 0.8888888888888888,
+  "youden_threshold": 0.5769140124320984
+}
